@@ -1,0 +1,417 @@
+<html>
+<head>
+<title>MainActivity.kt</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cc7832;}
+.s1 { color: #a9b7c6;}
+.s2 { color: #808080;}
+.s3 { color: #6897bb;}
+.s4 { color: #6a8759;}
+</style>
+</head>
+<body bgcolor="#2b2b2b">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+MainActivity.kt</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">com.example.portfolio_fauzi</span>
+
+<span class="s1">import android.os.Bundle</span>
+<span class="s1">import androidx.activity.ComponentActivity</span>
+<span class="s1">import androidx.activity.SystemBarStyle</span>
+<span class="s1">import androidx.activity.compose.setContent</span>
+<span class="s1">import androidx.activity.enableEdgeToEdge</span>
+<span class="s1">import androidx.compose.foundation.Canvas</span>
+<span class="s1">import androidx.compose.foundation.Image</span>
+<span class="s1">import androidx.compose.foundation.background</span>
+<span class="s1">import androidx.compose.foundation.border</span>
+<span class="s1">import androidx.compose.foundation.clickable</span>
+<span class="s1">import androidx.compose.foundation.layout.Arrangement</span>
+<span class="s1">import androidx.compose.foundation.layout.Box</span>
+<span class="s1">import androidx.compose.foundation.layout.Column</span>
+<span class="s1">import androidx.compose.foundation.layout.ExperimentalLayoutApi</span>
+<span class="s1">import androidx.compose.foundation.layout.FlowRow</span>
+<span class="s1">import androidx.compose.foundation.layout.Row</span>
+<span class="s1">import androidx.compose.foundation.layout.Spacer</span>
+<span class="s1">import androidx.compose.foundation.layout.aspectRatio</span>
+<span class="s1">import androidx.compose.foundation.layout.fillMaxSize</span>
+<span class="s1">import androidx.compose.foundation.layout.fillMaxWidth</span>
+<span class="s1">import androidx.compose.foundation.layout.height</span>
+<span class="s1">import androidx.compose.foundation.layout.padding</span>
+<span class="s1">import androidx.compose.foundation.layout.width</span>
+<span class="s1">import androidx.compose.foundation.lazy.LazyColumn</span>
+<span class="s1">import androidx.compose.foundation.shape.RoundedCornerShape</span>
+<span class="s1">import androidx.compose.material3.Scaffold</span>
+<span class="s1">import androidx.compose.material3.Text</span>
+<span class="s1">import androidx.compose.runtime.Composable</span>
+<span class="s1">import androidx.compose.ui.Alignment</span>
+<span class="s1">import androidx.compose.ui.Modifier</span>
+<span class="s1">import androidx.compose.ui.draw.clip</span>
+<span class="s1">import androidx.compose.ui.geometry.Offset</span>
+<span class="s1">import androidx.compose.ui.graphics.Brush</span>
+<span class="s1">import androidx.compose.ui.graphics.Color</span>
+<span class="s1">import androidx.compose.ui.graphics.Path</span>
+<span class="s1">import androidx.compose.ui.graphics.drawscope.Stroke</span>
+<span class="s1">import androidx.compose.ui.graphics.toArgb</span>
+<span class="s1">import androidx.compose.ui.layout.ContentScale</span>
+<span class="s1">import androidx.compose.ui.platform.LocalUriHandler</span>
+<span class="s1">import androidx.compose.ui.res.painterResource</span>
+<span class="s1">import androidx.compose.ui.text.SpanStyle</span>
+<span class="s1">import androidx.compose.ui.text.buildAnnotatedString</span>
+<span class="s1">import androidx.compose.ui.text.font.FontFamily</span>
+<span class="s1">import androidx.compose.ui.text.font.FontStyle</span>
+<span class="s1">import androidx.compose.ui.text.font.FontWeight</span>
+<span class="s1">import androidx.compose.ui.text.withStyle</span>
+<span class="s1">import androidx.compose.ui.unit.dp</span>
+<span class="s1">import androidx.compose.ui.unit.sp</span>
+<span class="s1">import com.example.portfolio_fauzi.ui.theme.Portfolio_FauziTheme</span>
+
+<span class="s2">// ---------- Warna (hitam + keluarga biru/cyan, sengaja tanpa oranye/ungu) ----------</span>
+<span class="s1">private </span><span class="s0">val </span><span class="s1">Ink = Color(</span><span class="s3">0xFF05060A</span><span class="s1">)</span>
+<span class="s1">private </span><span class="s0">val </span><span class="s1">White = Color(</span><span class="s3">0xFFFFFFFF</span><span class="s1">)</span>
+<span class="s1">private </span><span class="s0">val </span><span class="s1">Muted = Color(</span><span class="s3">0xFFA3A9B8</span><span class="s1">)</span>
+<span class="s1">private </span><span class="s0">val </span><span class="s1">Line = Color(</span><span class="s3">0x33FFFFFF</span><span class="s1">)</span>
+<span class="s1">private </span><span class="s0">val </span><span class="s1">Blue = Color(</span><span class="s3">0xFF3B82F6</span><span class="s1">)</span>
+<span class="s1">private </span><span class="s0">val </span><span class="s1">Cyan = Color(</span><span class="s3">0xFF22D3EE</span><span class="s1">)</span>
+<span class="s1">private </span><span class="s0">val </span><span class="s1">Ice = Color(</span><span class="s3">0xFFBFE9FF</span><span class="s1">)</span>
+
+<span class="s2">// ---------- Data ----------</span>
+<span class="s1">private data </span><span class="s0">class </span><span class="s1">Project(</span>
+    <span class="s0">val </span><span class="s1">no: String</span><span class="s0">,</span>
+    <span class="s0">val </span><span class="s1">title: String</span><span class="s0">,</span>
+    <span class="s0">val </span><span class="s1">desc: String</span><span class="s0">,</span>
+    <span class="s0">val </span><span class="s1">tag: String</span>
+<span class="s1">)</span>
+
+<span class="s1">private </span><span class="s0">val </span><span class="s1">projects = listOf(</span>
+    <span class="s1">Project(</span><span class="s4">&quot;01&quot;</span><span class="s0">, </span><span class="s4">&quot;Re-desain UI/UX Website D'Cika Bakery&quot;</span><span class="s0">, </span><span class="s4">&quot;Perancangan ulang tampilan dan pengalaman pengguna website toko roti.&quot;</span><span class="s0">, </span><span class="s4">&quot;UI/UX&quot;</span><span class="s1">)</span><span class="s0">,</span>
+    <span class="s1">Project(</span><span class="s4">&quot;02&quot;</span><span class="s0">, </span><span class="s4">&quot;Poster Workshop&quot;</span><span class="s0">, </span><span class="s4">&quot;Desain poster promosi untuk acara workshop.&quot;</span><span class="s0">, </span><span class="s4">&quot;Graphic Design&quot;</span><span class="s1">)</span><span class="s0">,</span>
+    <span class="s1">Project(</span><span class="s4">&quot;03&quot;</span><span class="s0">, </span><span class="s4">&quot;Feeds Struktural&quot;</span><span class="s0">, </span><span class="s4">&quot;Rangkaian desain feeds media sosial untuk struktur kepengurusan.&quot;</span><span class="s0">, </span><span class="s4">&quot;Social Media&quot;</span><span class="s1">)</span><span class="s0">,</span>
+    <span class="s1">Project(</span><span class="s4">&quot;04&quot;</span><span class="s0">, </span><span class="s4">&quot;Maskot Minsi&quot;</span><span class="s0">, </span><span class="s4">&quot;Perancangan karakter maskot Minsi.&quot;</span><span class="s0">, </span><span class="s4">&quot;Ilustrasi &amp; Branding&quot;</span><span class="s1">)</span><span class="s0">,</span>
+    <span class="s1">Project(</span><span class="s4">&quot;05&quot;</span><span class="s0">, </span><span class="s4">&quot;X-Banner, Backdrop &amp; Photobooth&quot;</span><span class="s0">, </span><span class="s4">&quot;Desain media cetak dan properti untuk kebutuhan acara.&quot;</span><span class="s0">, </span><span class="s4">&quot;Print &amp; Event&quot;</span><span class="s1">)</span>
+<span class="s1">)</span>
+
+<span class="s1">private </span><span class="s0">val </span><span class="s1">skills = listOf(</span>
+    <span class="s4">&quot;Desain Grafis&quot;</span><span class="s0">, </span><span class="s4">&quot;Desain Feeds&quot;</span><span class="s0">, </span><span class="s4">&quot;Poster &amp; Banner&quot;</span><span class="s0">, </span><span class="s4">&quot;Logo &amp; Merchandise&quot;</span><span class="s0">,</span>
+    <span class="s4">&quot;Video Editing&quot;</span><span class="s0">, </span><span class="s4">&quot;Konten Reels&quot;</span><span class="s0">, </span><span class="s4">&quot;Manipulasi Gambar&quot;</span><span class="s0">, </span><span class="s4">&quot;UI/UX Design&quot;</span>
+<span class="s1">)</span>
+
+<span class="s1">private const </span><span class="s0">val </span><span class="s1">EMAIL = </span><span class="s4">&quot;fauziakbar0502@gmail.com&quot;</span>
+<span class="s1">private const </span><span class="s0">val </span><span class="s1">LINKEDIN = </span><span class="s4">&quot;https://www.linkedin.com/in/fauzi-akbar-05fa02fa/&quot;</span>
+<span class="s1">private const </span><span class="s0">val </span><span class="s1">INSTAGRAM = </span><span class="s4">&quot;https://instagram.com/fauziakbar0502&quot;</span>
+
+<span class="s2">// ---------- Activity ----------</span>
+<span class="s0">class </span><span class="s1">MainActivity : ComponentActivity() {</span>
+    <span class="s1">override </span><span class="s0">fun </span><span class="s1">onCreate(savedInstanceState: Bundle?) {</span>
+        <span class="s0">super</span><span class="s1">.onCreate(savedInstanceState)</span>
+        <span class="s1">enableEdgeToEdge(</span>
+            <span class="s1">statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)</span><span class="s0">,</span>
+            <span class="s1">navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)</span>
+        <span class="s1">)</span>
+        <span class="s1">setContent {</span>
+            <span class="s1">Portfolio_FauziTheme {</span>
+                <span class="s1">Scaffold(</span>
+                    <span class="s1">modifier = Modifier.fillMaxSize()</span><span class="s0">,</span>
+                    <span class="s1">containerColor = Ink</span>
+                <span class="s1">) { innerPadding -&gt;</span>
+                    <span class="s1">PortfolioScreen(Modifier.padding(innerPadding))</span>
+                <span class="s1">}</span>
+            <span class="s1">}</span>
+        <span class="s1">}</span>
+    <span class="s1">}</span>
+<span class="s1">}</span>
+
+<span class="s2">// ---------- Layar utama ----------</span>
+<span class="s1">@OptIn(ExperimentalLayoutApi::</span><span class="s0">class</span><span class="s1">)</span>
+<span class="s1">@Composable</span>
+<span class="s0">fun </span><span class="s1">PortfolioScreen(modifier: Modifier = Modifier) {</span>
+    <span class="s0">val </span><span class="s1">uri = LocalUriHandler.current</span>
+
+    <span class="s1">LazyColumn(</span>
+        <span class="s1">modifier = modifier</span>
+            <span class="s1">.fillMaxSize()</span>
+            <span class="s1">.background(Ink)</span>
+    <span class="s1">) {</span>
+        <span class="s2">// 1. HERO (gaya poster)</span>
+        <span class="s1">item {</span>
+            <span class="s1">Hero(Modifier.fillParentMaxHeight())</span>
+        <span class="s1">}</span>
+
+        <span class="s2">// 2. TENTANG</span>
+        <span class="s1">item {</span>
+            <span class="s1">Section(</span><span class="s4">&quot;01&quot;</span><span class="s0">, </span><span class="s4">&quot;Tentang&quot;</span><span class="s1">) {</span>
+                <span class="s1">Image(</span>
+                    <span class="s1">painter = painterResource(id = R.drawable.fauzi_profile)</span><span class="s0">,</span>
+                    <span class="s1">contentDescription = </span><span class="s4">&quot;Foto Fauzi Akbar&quot;</span><span class="s0">,</span>
+                    <span class="s1">contentScale = ContentScale.Crop</span><span class="s0">,</span>
+                    <span class="s1">modifier = Modifier</span>
+                        <span class="s1">.fillMaxWidth()</span>
+                        <span class="s1">.aspectRatio(</span><span class="s3">4f </span><span class="s1">/ </span><span class="s3">5f</span><span class="s1">)</span>
+                        <span class="s1">.clip(RoundedCornerShape(</span><span class="s3">20</span><span class="s1">.dp))</span>
+                        <span class="s1">.border(</span><span class="s3">1</span><span class="s1">.dp</span><span class="s0">, </span><span class="s1">Line</span><span class="s0">, </span><span class="s1">RoundedCornerShape(</span><span class="s3">20</span><span class="s1">.dp))</span>
+                <span class="s1">)</span>
+                <span class="s1">Spacer(Modifier.height(</span><span class="s3">20</span><span class="s1">.dp))</span>
+                <span class="s1">Text(</span>
+                    <span class="s4">&quot;Fauzi Akbar&quot;</span><span class="s0">,</span>
+                    <span class="s1">color = White</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">22</span><span class="s1">.sp</span><span class="s0">, </span><span class="s1">fontWeight = FontWeight.Medium</span>
+                <span class="s1">)</span>
+                <span class="s1">Text(</span>
+                    <span class="s4">&quot;Sistem Informasi · Semester 5 · NIM 2413080001</span><span class="s0">\n</span><span class="s4">Universitas Trilogi&quot;</span><span class="s0">,</span>
+                    <span class="s1">color = Muted</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">13</span><span class="s1">.sp</span><span class="s0">, </span><span class="s1">lineHeight = </span><span class="s3">20</span><span class="s1">.sp</span>
+                <span class="s1">)</span>
+                <span class="s1">Spacer(Modifier.height(</span><span class="s3">16</span><span class="s1">.dp))</span>
+                <span class="s1">Text(</span>
+                    <span class="s4">&quot;Melamar sebagai desainer grafis dan video editor. Terbiasa mengerjakan desain feeds, &quot; </span><span class="s1">+</span>
+                            <span class="s4">&quot;banner, poster, logo, merchandise, backdrop, dan konten reels. &quot; </span><span class="s1">+</span>
+                            <span class="s4">&quot;Pernah juga membuat short film, mockup, manipulasi gambar, dan desain UI/UX.&quot;</span><span class="s0">,</span>
+                    <span class="s1">color = White.copy(alpha = </span><span class="s3">0.85f</span><span class="s1">)</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">15</span><span class="s1">.sp</span><span class="s0">, </span><span class="s1">lineHeight = </span><span class="s3">24</span><span class="s1">.sp</span>
+                <span class="s1">)</span>
+            <span class="s1">}</span>
+        <span class="s1">}</span>
+
+        <span class="s2">// 3. KEAHLIAN</span>
+        <span class="s1">item {</span>
+            <span class="s1">Section(</span><span class="s4">&quot;02&quot;</span><span class="s0">, </span><span class="s4">&quot;Keahlian&quot;</span><span class="s1">) {</span>
+                <span class="s1">FlowRow(</span>
+                    <span class="s1">horizontalArrangement = Arrangement.spacedBy(</span><span class="s3">8</span><span class="s1">.dp)</span><span class="s0">,</span>
+                    <span class="s1">verticalArrangement = Arrangement.spacedBy(</span><span class="s3">8</span><span class="s1">.dp)</span>
+                <span class="s1">) {</span>
+                    <span class="s1">skills.forEach { Chip(it) }</span>
+                <span class="s1">}</span>
+            <span class="s1">}</span>
+        <span class="s1">}</span>
+
+        <span class="s2">// 4. PROJECT</span>
+        <span class="s1">item {</span>
+            <span class="s1">Section(</span><span class="s4">&quot;03&quot;</span><span class="s0">, </span><span class="s4">&quot;Project&quot;</span><span class="s1">) {</span>
+                <span class="s1">Column(verticalArrangement = Arrangement.spacedBy(</span><span class="s3">14</span><span class="s1">.dp)) {</span>
+                    <span class="s1">projects.forEach { ProjectCard(it) }</span>
+                <span class="s1">}</span>
+            <span class="s1">}</span>
+        <span class="s1">}</span>
+
+        <span class="s2">// 5. KONTAK</span>
+        <span class="s1">item {</span>
+            <span class="s1">Section(</span><span class="s4">&quot;04&quot;</span><span class="s0">, </span><span class="s4">&quot;Kontak&quot;</span><span class="s1">) {</span>
+                <span class="s1">ContactRow(</span><span class="s4">&quot;Email&quot;</span><span class="s0">, </span><span class="s1">EMAIL) { uri.openUri(</span><span class="s4">&quot;mailto:</span><span class="s0">$</span><span class="s1">EMAIL</span><span class="s4">&quot;</span><span class="s1">) }</span>
+                <span class="s1">ContactRow(</span><span class="s4">&quot;LinkedIn&quot;</span><span class="s0">, </span><span class="s4">&quot;Fauzi Akbar&quot;</span><span class="s1">) { uri.openUri(LINKEDIN) }</span>
+                <span class="s1">ContactRow(</span><span class="s4">&quot;Instagram&quot;</span><span class="s0">, </span><span class="s4">&quot;@fauziakbar0502&quot;</span><span class="s1">) { uri.openUri(INSTAGRAM) }</span>
+            <span class="s1">}</span>
+        <span class="s1">}</span>
+
+        <span class="s1">item {</span>
+            <span class="s1">Text(</span>
+                <span class="s4">&quot;© 2026 Fauzi Akbar&quot;</span><span class="s0">,</span>
+                <span class="s1">color = Muted</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">12</span><span class="s1">.sp</span><span class="s0">, </span><span class="s1">letterSpacing = </span><span class="s3">2</span><span class="s1">.sp</span><span class="s0">,</span>
+                <span class="s1">modifier = Modifier</span>
+                    <span class="s1">.fillMaxWidth()</span>
+                    <span class="s1">.padding(vertical = </span><span class="s3">40</span><span class="s1">.dp)</span><span class="s0">,</span>
+                <span class="s1">textAlign = androidx.compose.ui.text.style.TextAlign.Center</span>
+            <span class="s1">)</span>
+        <span class="s1">}</span>
+    <span class="s1">}</span>
+<span class="s1">}</span>
+
+<span class="s2">// ---------- Hero ----------</span>
+<span class="s1">@Composable</span>
+<span class="s1">private </span><span class="s0">fun </span><span class="s1">Hero(modifier: Modifier = Modifier) {</span>
+    <span class="s1">Box(</span>
+        <span class="s1">modifier</span>
+            <span class="s1">.fillMaxWidth()</span>
+            <span class="s1">.padding(horizontal = </span><span class="s3">24</span><span class="s1">.dp</span><span class="s0">, </span><span class="s1">vertical = </span><span class="s3">28</span><span class="s1">.dp)</span>
+    <span class="s1">) {</span>
+        <span class="s1">PrismArt(</span>
+            <span class="s1">Modifier</span>
+                <span class="s1">.align(Alignment.Center)</span>
+                <span class="s1">.fillMaxWidth()</span>
+                <span class="s1">.aspectRatio(</span><span class="s3">1f</span><span class="s1">)</span>
+        <span class="s1">)</span>
+
+        <span class="s1">CornerLabel(</span><span class="s4">&quot;@fauziakbar0502&quot;</span><span class="s0">, </span><span class="s1">Modifier.align(Alignment.TopStart))</span>
+        <span class="s1">CornerLabel(</span><span class="s4">&quot;Portofolio&quot;</span><span class="s0">, </span><span class="s1">Modifier.align(Alignment.TopEnd))</span>
+        <span class="s1">CornerLabel(</span><span class="s4">&quot;Desain Grafis&quot;</span><span class="s0">, </span><span class="s1">Modifier.align(Alignment.BottomStart))</span>
+        <span class="s1">CornerLabel(</span><span class="s4">&quot;Video Editing&quot;</span><span class="s0">, </span><span class="s1">Modifier.align(Alignment.BottomEnd))</span>
+
+        <span class="s1">Column(</span>
+            <span class="s1">modifier = Modifier.align(Alignment.Center)</span><span class="s0">,</span>
+            <span class="s1">horizontalAlignment = Alignment.CenterHorizontally</span>
+        <span class="s1">) {</span>
+            <span class="s1">Text(</span><span class="s4">&quot;Karya &amp; project&quot;</span><span class="s0">, </span><span class="s1">color = White.copy(alpha = </span><span class="s3">0.8f</span><span class="s1">)</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">13</span><span class="s1">.sp)</span>
+            <span class="s1">Spacer(Modifier.height(</span><span class="s3">10</span><span class="s1">.dp))</span>
+            <span class="s1">Text(</span>
+                <span class="s1">buildAnnotatedString {</span>
+                    <span class="s1">withStyle(SpanStyle(fontWeight = FontWeight.Light)) { append(</span><span class="s4">&quot;Fauzi &quot;</span><span class="s1">) }</span>
+                    <span class="s1">withStyle(</span>
+                        <span class="s1">SpanStyle(</span>
+                            <span class="s1">fontFamily = FontFamily.Serif</span><span class="s0">,</span>
+                            <span class="s1">fontStyle = FontStyle.Italic</span><span class="s0">,</span>
+                            <span class="s1">fontWeight = FontWeight.Bold</span>
+                        <span class="s1">)</span>
+                    <span class="s1">) { append(</span><span class="s4">&quot;Akbar&quot;</span><span class="s1">) }</span>
+                <span class="s1">}</span><span class="s0">,</span>
+                <span class="s1">color = White</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">46</span><span class="s1">.sp</span>
+            <span class="s1">)</span>
+            <span class="s1">Spacer(Modifier.height(</span><span class="s3">14</span><span class="s1">.dp))</span>
+            <span class="s1">Box(</span>
+                <span class="s1">Modifier</span>
+                    <span class="s1">.width(</span><span class="s3">180</span><span class="s1">.dp)</span>
+                    <span class="s1">.height(</span><span class="s3">1</span><span class="s1">.dp)</span>
+                    <span class="s1">.background(Line)</span>
+            <span class="s1">)</span>
+            <span class="s1">Spacer(Modifier.height(</span><span class="s3">14</span><span class="s1">.dp))</span>
+            <span class="s1">Text(</span><span class="s4">&quot;2 0 2 6&quot;</span><span class="s0">, </span><span class="s1">color = White</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">20</span><span class="s1">.sp</span><span class="s0">, </span><span class="s1">fontWeight = FontWeight.Light</span><span class="s0">, </span><span class="s1">letterSpacing = </span><span class="s3">4</span><span class="s1">.sp)</span>
+            <span class="s1">Spacer(Modifier.height(</span><span class="s3">18</span><span class="s1">.dp))</span>
+            <span class="s1">Text(</span>
+                <span class="s4">&quot;DESAINER  ·  VIDEO EDITOR&quot;</span><span class="s0">,</span>
+                <span class="s1">color = White.copy(alpha = </span><span class="s3">0.6f</span><span class="s1">)</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">11</span><span class="s1">.sp</span><span class="s0">, </span><span class="s1">letterSpacing = </span><span class="s3">3</span><span class="s1">.sp</span>
+            <span class="s1">)</span>
+        <span class="s1">}</span>
+    <span class="s1">}</span>
+<span class="s1">}</span>
+
+<span class="s1">@Composable</span>
+<span class="s1">private </span><span class="s0">fun </span><span class="s1">CornerLabel(text: String</span><span class="s0">, </span><span class="s1">modifier: Modifier = Modifier) {</span>
+    <span class="s1">Text(text</span><span class="s0">, </span><span class="s1">color = White</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">12</span><span class="s1">.sp</span><span class="s0">, </span><span class="s1">modifier = modifier)</span>
+<span class="s1">}</span>
+
+<span class="s2">// ---------- Prisma gradasi (digambar pakai kode, tanpa file gambar) ----------</span>
+<span class="s1">@Composable</span>
+<span class="s1">private </span><span class="s0">fun </span><span class="s1">PrismArt(modifier: Modifier = Modifier) {</span>
+    <span class="s1">Canvas(modifier) {</span>
+        <span class="s0">val </span><span class="s1">w = size.width</span>
+        <span class="s0">val </span><span class="s1">h = size.height</span>
+
+        <span class="s0">val </span><span class="s1">body = Path().apply {</span>
+            <span class="s1">moveTo(w * </span><span class="s3">0.50f</span><span class="s0">, </span><span class="s1">h * </span><span class="s3">0.04f</span><span class="s1">)</span>
+            <span class="s1">lineTo(w * </span><span class="s3">0.96f</span><span class="s0">, </span><span class="s1">h * </span><span class="s3">0.46f</span><span class="s1">)</span>
+            <span class="s1">lineTo(w * </span><span class="s3">0.56f</span><span class="s0">, </span><span class="s1">h * </span><span class="s3">0.96f</span><span class="s1">)</span>
+            <span class="s1">lineTo(w * </span><span class="s3">0.04f</span><span class="s0">, </span><span class="s1">h * </span><span class="s3">0.56f</span><span class="s1">)</span>
+            <span class="s1">close()</span>
+        <span class="s1">}</span>
+        <span class="s1">drawPath(</span>
+            <span class="s1">body</span><span class="s0">,</span>
+            <span class="s1">Brush.linearGradient(</span>
+                <span class="s1">colors = listOf(Blue.copy(</span><span class="s3">0.05f</span><span class="s1">)</span><span class="s0">, </span><span class="s1">Blue.copy(</span><span class="s3">0.55f</span><span class="s1">)</span><span class="s0">, </span><span class="s1">Cyan.copy(</span><span class="s3">0.35f</span><span class="s1">)</span><span class="s0">, </span><span class="s1">Color.Transparent)</span><span class="s0">,</span>
+                <span class="s1">start = Offset.Zero</span><span class="s0">,</span>
+                <span class="s1">end = Offset(w</span><span class="s0">, </span><span class="s1">h)</span>
+            <span class="s1">)</span>
+        <span class="s1">)</span>
+
+        <span class="s0">val </span><span class="s1">facet = Path().apply {</span>
+            <span class="s1">moveTo(w * </span><span class="s3">0.50f</span><span class="s0">, </span><span class="s1">h * </span><span class="s3">0.04f</span><span class="s1">)</span>
+            <span class="s1">lineTo(w * </span><span class="s3">0.56f</span><span class="s0">, </span><span class="s1">h * </span><span class="s3">0.96f</span><span class="s1">)</span>
+            <span class="s1">lineTo(w * </span><span class="s3">0.96f</span><span class="s0">, </span><span class="s1">h * </span><span class="s3">0.46f</span><span class="s1">)</span>
+            <span class="s1">close()</span>
+        <span class="s1">}</span>
+        <span class="s1">drawPath(</span>
+            <span class="s1">facet</span><span class="s0">,</span>
+            <span class="s1">Brush.linearGradient(</span>
+                <span class="s1">colors = listOf(Ice.copy(</span><span class="s3">0.45f</span><span class="s1">)</span><span class="s0">, </span><span class="s1">Color.Transparent)</span><span class="s0">,</span>
+                <span class="s1">start = Offset(w * </span><span class="s3">0.5f</span><span class="s0">, </span><span class="s3">0f</span><span class="s1">)</span><span class="s0">,</span>
+                <span class="s1">end = Offset(w * </span><span class="s3">0.9f</span><span class="s0">, </span><span class="s1">h)</span>
+            <span class="s1">)</span>
+        <span class="s1">)</span>
+
+        <span class="s1">drawPath(body</span><span class="s0">, </span><span class="s1">Ice.copy(</span><span class="s3">0.35f</span><span class="s1">)</span><span class="s0">, </span><span class="s1">style = Stroke(width = </span><span class="s3">1.5</span><span class="s1">.dp.toPx()))</span>
+
+        <span class="s0">val </span><span class="s1">glowCenter = Offset(w * </span><span class="s3">0.38f</span><span class="s0">, </span><span class="s1">h * </span><span class="s3">0.78f</span><span class="s1">)</span>
+        <span class="s1">drawCircle(</span>
+            <span class="s1">brush = Brush.radialGradient(</span>
+                <span class="s1">colors = listOf(Cyan.copy(</span><span class="s3">0.35f</span><span class="s1">)</span><span class="s0">, </span><span class="s1">Color.Transparent)</span><span class="s0">,</span>
+                <span class="s1">center = glowCenter</span><span class="s0">,</span>
+                <span class="s1">radius = w * </span><span class="s3">0.5f</span>
+            <span class="s1">)</span><span class="s0">,</span>
+            <span class="s1">radius = w * </span><span class="s3">0.5f</span><span class="s0">,</span>
+            <span class="s1">center = glowCenter</span>
+        <span class="s1">)</span>
+    <span class="s1">}</span>
+<span class="s1">}</span>
+
+<span class="s2">// ---------- Komponen kecil ----------</span>
+<span class="s1">@Composable</span>
+<span class="s1">private </span><span class="s0">fun </span><span class="s1">Section(number: String</span><span class="s0">, </span><span class="s1">title: String</span><span class="s0">, </span><span class="s1">content: @Composable () -&gt; Unit) {</span>
+    <span class="s1">Column(</span>
+        <span class="s1">Modifier</span>
+            <span class="s1">.fillMaxWidth()</span>
+            <span class="s1">.padding(horizontal = </span><span class="s3">24</span><span class="s1">.dp</span><span class="s0">, </span><span class="s1">vertical = </span><span class="s3">28</span><span class="s1">.dp)</span>
+    <span class="s1">) {</span>
+        <span class="s1">Box(</span>
+            <span class="s1">Modifier</span>
+                <span class="s1">.fillMaxWidth()</span>
+                <span class="s1">.height(</span><span class="s3">1</span><span class="s1">.dp)</span>
+                <span class="s1">.background(Line)</span>
+        <span class="s1">)</span>
+        <span class="s1">Spacer(Modifier.height(</span><span class="s3">20</span><span class="s1">.dp))</span>
+        <span class="s1">Row(verticalAlignment = Alignment.Bottom) {</span>
+            <span class="s1">Text(number</span><span class="s0">, </span><span class="s1">color = Muted</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">13</span><span class="s1">.sp</span><span class="s0">, </span><span class="s1">letterSpacing = </span><span class="s3">2</span><span class="s1">.sp)</span>
+            <span class="s1">Spacer(Modifier.width(</span><span class="s3">12</span><span class="s1">.dp))</span>
+            <span class="s1">Text(</span>
+                <span class="s1">title</span><span class="s0">,</span>
+                <span class="s1">color = White</span><span class="s0">,</span>
+                <span class="s1">fontSize = </span><span class="s3">30</span><span class="s1">.sp</span><span class="s0">,</span>
+                <span class="s1">fontFamily = FontFamily.Serif</span><span class="s0">,</span>
+                <span class="s1">fontStyle = FontStyle.Italic</span><span class="s0">,</span>
+                <span class="s1">fontWeight = FontWeight.Bold</span>
+            <span class="s1">)</span>
+        <span class="s1">}</span>
+        <span class="s1">Spacer(Modifier.height(</span><span class="s3">20</span><span class="s1">.dp))</span>
+        <span class="s1">content()</span>
+    <span class="s1">}</span>
+<span class="s1">}</span>
+
+<span class="s1">@Composable</span>
+<span class="s1">private </span><span class="s0">fun </span><span class="s1">Chip(text: String) {</span>
+    <span class="s1">Text(</span>
+        <span class="s1">text</span><span class="s0">,</span>
+        <span class="s1">color = White</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">13</span><span class="s1">.sp</span><span class="s0">,</span>
+        <span class="s1">modifier = Modifier</span>
+            <span class="s1">.border(</span><span class="s3">1</span><span class="s1">.dp</span><span class="s0">, </span><span class="s1">Line</span><span class="s0">, </span><span class="s1">RoundedCornerShape(</span><span class="s3">50</span><span class="s1">))</span>
+            <span class="s1">.padding(horizontal = </span><span class="s3">14</span><span class="s1">.dp</span><span class="s0">, </span><span class="s1">vertical = </span><span class="s3">8</span><span class="s1">.dp)</span>
+    <span class="s1">)</span>
+<span class="s1">}</span>
+
+<span class="s1">@Composable</span>
+<span class="s1">private </span><span class="s0">fun </span><span class="s1">ProjectCard(p: Project) {</span>
+    <span class="s1">Column(</span>
+        <span class="s1">Modifier</span>
+            <span class="s1">.fillMaxWidth()</span>
+            <span class="s1">.clip(RoundedCornerShape(</span><span class="s3">16</span><span class="s1">.dp))</span>
+            <span class="s1">.background(Color(</span><span class="s3">0xFF0E1118</span><span class="s1">))</span>
+            <span class="s1">.border(</span><span class="s3">1</span><span class="s1">.dp</span><span class="s0">, </span><span class="s1">Line</span><span class="s0">, </span><span class="s1">RoundedCornerShape(</span><span class="s3">16</span><span class="s1">.dp))</span>
+            <span class="s1">.padding(</span><span class="s3">18</span><span class="s1">.dp)</span>
+    <span class="s1">) {</span>
+        <span class="s1">Row(horizontalArrangement = Arrangement.SpaceBetween</span><span class="s0">, </span><span class="s1">modifier = Modifier.fillMaxWidth()) {</span>
+            <span class="s1">Text(p.no</span><span class="s0">, </span><span class="s1">color = Muted</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">13</span><span class="s1">.sp</span><span class="s0">, </span><span class="s1">letterSpacing = </span><span class="s3">2</span><span class="s1">.sp)</span>
+            <span class="s1">Text(p.tag</span><span class="s0">, </span><span class="s1">color = Ice</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">12</span><span class="s1">.sp)</span>
+        <span class="s1">}</span>
+        <span class="s1">Spacer(Modifier.height(</span><span class="s3">10</span><span class="s1">.dp))</span>
+        <span class="s1">Text(p.title</span><span class="s0">, </span><span class="s1">color = White</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">18</span><span class="s1">.sp</span><span class="s0">, </span><span class="s1">fontWeight = FontWeight.Medium)</span>
+        <span class="s1">Spacer(Modifier.height(</span><span class="s3">6</span><span class="s1">.dp))</span>
+        <span class="s1">Text(p.desc</span><span class="s0">, </span><span class="s1">color = Muted</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">14</span><span class="s1">.sp</span><span class="s0">, </span><span class="s1">lineHeight = </span><span class="s3">21</span><span class="s1">.sp)</span>
+    <span class="s1">}</span>
+<span class="s1">}</span>
+
+<span class="s1">@Composable</span>
+<span class="s1">private </span><span class="s0">fun </span><span class="s1">ContactRow(label: String</span><span class="s0">, </span><span class="s1">value: String</span><span class="s0">, </span><span class="s1">onClick: () -&gt; Unit) {</span>
+    <span class="s1">Column(</span>
+        <span class="s1">Modifier</span>
+            <span class="s1">.fillMaxWidth()</span>
+            <span class="s1">.clickable(onClick = onClick)</span>
+            <span class="s1">.padding(vertical = </span><span class="s3">14</span><span class="s1">.dp)</span>
+    <span class="s1">) {</span>
+        <span class="s1">Text(label.uppercase()</span><span class="s0">, </span><span class="s1">color = Muted</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">11</span><span class="s1">.sp</span><span class="s0">, </span><span class="s1">letterSpacing = </span><span class="s3">3</span><span class="s1">.sp)</span>
+        <span class="s1">Spacer(Modifier.height(</span><span class="s3">4</span><span class="s1">.dp))</span>
+        <span class="s1">Text(value</span><span class="s0">, </span><span class="s1">color = White</span><span class="s0">, </span><span class="s1">fontSize = </span><span class="s3">17</span><span class="s1">.sp)</span>
+        <span class="s1">Spacer(Modifier.height(</span><span class="s3">14</span><span class="s1">.dp))</span>
+        <span class="s1">Box(</span>
+            <span class="s1">Modifier</span>
+                <span class="s1">.fillMaxWidth()</span>
+                <span class="s1">.height(</span><span class="s3">1</span><span class="s1">.dp)</span>
+                <span class="s1">.background(Line)</span>
+        <span class="s1">)</span>
+    <span class="s1">}</span>
+<span class="s1">}</span></pre>
+</body>
+</html>
